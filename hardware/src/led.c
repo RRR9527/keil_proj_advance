@@ -14,7 +14,7 @@ static const uint16_t pin_numbers[4] = {
 /* 点亮 LED1 */
 void led_on(uint8_t led_number)
 {
-    if (IS_VALID(led_number)){
+    if (IS_LED_INDEX_VALID(led_number)){
         HAL_GPIO_WritePin(
             LED_GPIO_PORT, 
             pin_numbers[led_number], 
@@ -29,7 +29,7 @@ void led_on(uint8_t led_number)
 /* 熄灭 LED1 */
 void led_off(uint8_t led_number)
 {
-    if (IS_VALID(led_number)){
+    if (IS_LED_INDEX_VALID(led_number)){
         HAL_GPIO_WritePin(
             LED_GPIO_PORT, 
             pin_numbers[led_number], 

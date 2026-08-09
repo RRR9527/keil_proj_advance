@@ -19,7 +19,12 @@ extern "C" {
 #define LED3_PIN      GPIO_PIN_5
 #define LED4_PIN      GPIO_PIN_6
 
-#define IS_VALID(index)  (((index)>= 1) && ((index) <= 4))
+#define IS_LED_INDEX_VALID(index)  \
+    (((index)>= 0U) && ((index) <= 3U))
+
+
+#define IS_SIGNAL_VALID(state) \
+    (((state) <= 2U) && ((state) >= 0U))
 
 /* 种子工程先提供无参数版本，只操作 LED1；题目 1 将其扩展为带编号参数版本 */
 void led_on(uint8_t);

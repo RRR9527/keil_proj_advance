@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "gpio.h"
+#include "led_chaser.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -101,15 +102,27 @@ int main(void)
   /* 题目3完成后，在这里调用封装好的流水灯初始化/运行函数 */
 
   /* USER CODE END 2 */
-
+  uint8_t signal = 0U;
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  uint16_t count = 0U;
+  const uint16_t TERM = 5U;
+
   while (1)
   {
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-      led_flow(250U, 250U, 5U);
+    monitored_led(signal);
+    HAL_Delay(500U);
+    count ++;
+    if (count % TERM == 0U) {
+      signal ++;
+      if (!IS_SIGNAL_VALID(signal)){
+        signal %= 2U;
+      }
+    }
+		//led_flow(250U, 250U, 5U);
   }
   /* USER CODE END 3 */
 }

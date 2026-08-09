@@ -37,3 +37,47 @@ void led_flow(
         }
     }
 }
+
+void monitored_led(uint8_t signal){
+    if (IS_SIGNAL_VALID(signal)){
+
+        uint8_t led = 0U;
+
+        switch (signal){
+
+            case ONE_BY_ONE: {
+                led_flow(100U, 100U, 5U);
+                break;
+            }
+
+            case TWO_BY_TWO: {
+                for (led = 0U; led <= 2U; led++){
+                    for (uint8_t _ = 0U; _ < 5U; _++){
+                        led_on(led);
+                        led_on(led + 1U);
+                        HAL_Delay(100U);
+                        led_off(led);
+                        led_off(led + 1U);
+                        HAL_Delay(100U);
+                    }
+                }
+                break;
+            }
+
+            case ACT_TOGETHER:{
+                for (uint8_t _ = 0U; _ < 5U; _++){
+                    for (led = 0U; led < 4U; led++){
+                        led_on(led);
+                    }
+                    HAL_Delay(100U);
+                    for (led = 0U; led < 4U; led++){
+                        led_off(led);
+                    }
+                    HAL_Delay(100U);
+                }
+                break;
+            }
+        }
+
+    }
+}
