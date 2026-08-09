@@ -17,7 +17,7 @@ void led_on(uint8_t led_number)
     if (IS_VALID(led_number)){
         HAL_GPIO_WritePin(
             LED_GPIO_PORT, 
-            pin_numbers[led_number - 1], 
+            pin_numbers[led_number], 
             GPIO_PIN_SET
         );
     }
@@ -32,7 +32,7 @@ void led_off(uint8_t led_number)
     if (IS_VALID(led_number)){
         HAL_GPIO_WritePin(
             LED_GPIO_PORT, 
-            pin_numbers[led_number - 1], 
+            pin_numbers[led_number], 
             GPIO_PIN_RESET
         );
     }
