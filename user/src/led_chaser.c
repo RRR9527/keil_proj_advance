@@ -2,158 +2,81 @@
 #include "led.h"
 #include "timer.h"
 
-blinkfigure led[4U] = {
-    LED_INIT(0U),
-    LED_INIT(1U),
-    LED_INIT(2U),
-    LED_INIT(3U)
-};
-
-void blink(uint8_t led_number, Timer_ms *timer){
-    if (!led[led_number].is_blinking){
-        return ;
-    }
-
-    if (Timer_expire(timer)){
-        if (led[led_number].led_state){
-            led_off(led_number);
-            led[led_number].led_state = OFF;
-            Timer_begin(
-                timer, 
-                led[led_number].led_off_time_ms
-            );
-            led[led_number].blink_times += 1U;
-        }else {
-            led_on(led_number);
-            led[led_number].led_state = ON;
-            Timer_begin(
-                timer, 
-                led[led_number].led_on_time_ms
-            );
-        }
+blinkfigure leds = {
+    .current_led = 0U,
+    .led_off_time_ms = 100U,
+    .led_on_time_ms = 100U,
+    .all_leds = {
+        {.is_blinking = NOT_BLINKING, .led_number = 0U, .led_state = OFF},
+        {.is_blinking = NOT_BLINKING, .led_number = 1U, .led_state = OFF},
+        {.is_blinking = NOT_BLINKING, .led_number = 2U, .led_state = OFF},
+        {.is_blinking = NOT_BLINKING, .led_number = 3U, .led_state = OFF},
     }
 };
 
-/*
-void led_flow(
-    uint16_t on_time, 
-    uint16_t off_time, 
-    uint8_t blink_times
-)
-{
-    uint8_t led = 0U;
+void process(blinkfigure *leds, uint8_t signal, Timer_ms *timer){
+    switch (signal){
 
-    blinkfigure figure = {
-        .led_number = led, 
-        .led_on_time_ms = on_time, 
-        .led_off_time_ms = off_time
-    };
-
-    for (led = 0U; led < 4U; led++){
-        figure.led_number = led;
-        for (uint8_t _ = 0U; _ < blink_times; _ ++){
-            blink(&figure);
-        }
-    }
-}
-*/
-
-void blink_for_certain_times(
-    uint8_t on_numbers,
-    uint8_t times, 
-    uint8_t led_number, 
-    Timer_ms *timer
-){
-    switch (on_numbers){
-
-        case 1U: {
-            led[led_number].is_blinking = BLINKING;
-            while (led[led_number].blink_times < times) {
-                blink(led_number, timer);
+        case IDLE:{
+            for (uint8_t i = 0U; i < 4U; i++){
+                led_off(i);
             }
-            led[led_number].is_blinking = NOT_BLINKING;
-            led[led_number].blink_times = 0U;
+            break;
         }
 
-        case 2U: {
-            led[led_number].is_blinking = BLINKING;
-            led[led_number + 1U].is_blinking = BLINKING;
-            while (led[led_number].blink_times < times) {
-                blink(led_number, timer);
-                blink(led_number + 1U, timer);
-            }
-            led[led_number].is_blinking = NOT_BLINKING;
-            led[led_number + 1U].is_blinking = NOT_BLINKING;
-            led[led_number].blink_times = 0U;
-            led[led_number + 1].blink_times = 0U;
-        }
-
-        case 4U: {
-            while (led[0U].blink_times < times){
-                for (uint8_t _; _ < 4U; _++){
-                    blink(_, timer);
-                }
-                for (uint8_t _; _ < 4U; _++){
-                    led[_].is_blinking = NOT_BLINKING;
-                }
-                for (uint8_t _; _ < 4U; _++){
-                    led[_].blink_times = 0U;
-                }
-            }
-        }
-    }
-}
-
-void monitored_led(uint8_t signal, Timer_ms *timer){
-    if (IS_SIGNAL_VALID(signal)){
-
-        uint8_t led_number = 0U;
-
-        switch (signal){
-
-            case ONE_BY_ONE: {
-                for (
-                    led_number = 0U; 
-                    led_number <= 2U; 
-                    led_number++
-                ){
-                    blink_for_certain_times(
-                        1U,
-                        5U, 
-                        led_number, 
-                        timer
-                    );
-                }
+        case ONE_BY_ONE:{
+            if (!Timer_expire(timer)){
                 break;
             }
 
-            case TWO_BY_TWO: {
-                for (led_number = 0U; 
-                    led_number <= 2U; 
-                    led_number++
-                ){
-                    blink_for_certain_times(
-                        2U, 5U, led_number, timer
-                    );
-                }
+            if (leds->all_leds[leds->current_led].led_state == ON){
+                led_off(leds->current_led);
+                leds->current_led = (leds->current_led + 1) % 4U;
+                Timer_begin(timer, leds->led_off_time_ms);
+            }else{
+                led_on(leds->current_led);
+                Timer_begin(timer, leds->led_on_time_ms);
+            }
+
+            break;
+        }
+
+        case TWO_BY_TWO:{
+            if (!Timer_expire(timer)){
                 break;
             }
 
-            case ACT_TOGETHER:{
-                blink_for_certain_times(
-                        4U, 5U, 0U, timer
-                    );
+            if (leds->all_leds[leds->current_led].led_state == ON){
+                led_off(leds->current_led);
+                led_off(leds->current_led + 1U);
+                leds->current_led = (leds->current_led + 1) % 3U;
+                Timer_begin(timer, leds->led_off_time_ms);
+            }else{
+                led_on(leds->current_led);
+                led_on(leds->current_led + 1);
+                Timer_begin(timer, leds->led_on_time_ms);
+            }
+
+            break;
+
+        }
+
+        case ACT_TOGETHER:{
+            if (!Timer_expire(timer)){
                 break;
             }
 
-            case IDLE: {
-                for (led_number = 0U; 
-                    led_number < 4U; 
-                    led_number++){
-                        led_off(led[led_number].led_number);
+            if (leds->all_leds[leds->current_led].led_state == ON){
+                for (uint8_t i = 0U; i < 4U; i++){
+                    led_on(i);
                 }
-                break;
+            }else{
+                for (uint8_t i = 0U; i < 4U; i++){
+                    led_off(i);
+                }
             }
+
+            break;
 
         }
 

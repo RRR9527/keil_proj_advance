@@ -48,7 +48,7 @@ extern "C" {
 /* USER CODE BEGIN EM */
 
 /* USER CODE END EM */
-
+#define signal_term 114514U
 /* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 

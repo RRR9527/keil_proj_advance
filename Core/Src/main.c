@@ -109,27 +109,25 @@ int main(void)
   uint16_t count = 0U;
   const uint16_t TERM = 5U;
 
-  extern blinkfigure led[4U];
+  extern blinkfigure leds;
 
   Timer_ms led_timer;
+  Timer_ms signal_timer;
 
   Timer_init(&led_timer);
-  Timer_begin(&led_timer, 10);
+  Timer_begin(&led_timer, 100U);
+  Timer_begin(&signal_timer, signal_term);
 
   while (1)
   {
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    process(&leds, &led_timer, signal);
 
-    monitored_led(signal, &led_timer);
-    //HAL_Delay(500U);
-    count ++;
-    if (count % TERM == 0U) {
-      signal ++;
-      if (!IS_SIGNAL_VALID(signal)){
-        signal %= 3U;
-      }
+    if (Timer_expire(&signal_timer)){
+      signal = (signal + 1) % 4U;
+      Timer_begin(&signal_timer, signal_term);
     }
 		//led_flow(250U, 250U, 5U);
   }

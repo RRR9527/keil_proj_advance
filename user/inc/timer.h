@@ -4,6 +4,8 @@
 #include "stm32h7xx_hal.h"
 #include <stdint.h>
 
+#define signal_term 114514U
+
 typedef struct {
     uint32_t begin_time_ms;
     uint32_t duration_ms;
