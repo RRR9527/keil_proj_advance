@@ -28,7 +28,7 @@ void monitored_led(uint8_t signal, Timer_ms *timer);
 );*/
 
 void Timer_init(Timer_ms *timer);
-void Time_begin(Timer_ms *timer, uint32_t duration);
+void Timer_begin(Timer_ms *timer, uint32_t duration);
 uint8_t Timer_expire(Timer_ms *timer);
 void Timer_stop(Timer_ms *timer);
 
