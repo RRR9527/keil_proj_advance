@@ -123,7 +123,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    process(&leds, &led_timer, signal);
+    process(&leds, signal, &led_timer);
 
     if (Timer_expire(&signal_timer)){
       signal = (signal + 1) % 4U;
