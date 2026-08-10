@@ -19,7 +19,7 @@ uint8_t Timer_expire(Timer_ms *timer){
 
     if (
         timer->begin_time_ms + timer->duration_ms \
-        >= HAL_GetTick()
+        <= HAL_GetTick()
     ){
         return 1U;
     }
