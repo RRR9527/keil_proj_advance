@@ -47,7 +47,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+  uint8_t signal = 1U;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -103,7 +103,7 @@ int main(void)
   /* 题目3完成后，在这里调用封装好的流水灯初始化/运行函数 */
 
   /* USER CODE END 2 */
-  uint8_t signal = 1U;
+
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   uint16_t count = 0U;
@@ -115,6 +115,7 @@ int main(void)
   Timer_ms signal_timer;
 
   Timer_init(&led_timer);
+	Timer_init(&signal_timer);
   Timer_begin(&led_timer, 100U);
   Timer_begin(&signal_timer, signal_term);
 
@@ -125,10 +126,10 @@ int main(void)
     /* USER CODE BEGIN 3 */
     process(&leds, signal, &led_timer);
 
-    if (Timer_expire(&signal_timer)){
+    /*if (Timer_expire(&signal_timer)){
       signal = (signal + 1) % 4U;
       Timer_begin(&signal_timer, signal_term);
-    }
+    }*/
 		//led_flow(250U, 250U, 5U);
   }
   /* USER CODE END 3 */

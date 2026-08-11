@@ -77,11 +77,13 @@ void process(blinkfigure *leds, uint8_t signal, Timer_ms *timer){
                     led_off(i);
                     leds->all_leds[i].led_state = OFF;
                 }
+                Timer_begin(timer, leds->led_on_time_ms);
             }else{
                 for (uint8_t i = 0U; i < 4U; i++){
                     led_on(i);
                     leds->all_leds[i].led_state = ON;
                 }
+                Timer_begin(timer, leds->led_on_time_ms);
             }
 
             break;
